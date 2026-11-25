@@ -1,35 +1,38 @@
-import type * as kt from "kaplay";
-import { k } from "./kaplay";
+import type * as kt from 'kaplay';
+import { k } from './kaplay';
 
 export enum ProjectileType {
     NORMAL,
     TRACKING,
     SCATTERTRACK,
     SCATTER,
-    TRANSGENDERDEATHRAY
+    TRANSGENDERDEATHRAY,
 }
-export const projectiles: Record<ProjectileType, { staminaCost: number; name: string; hidden?: boolean; }> = {
+export const projectiles: Record<
+    ProjectileType,
+    { staminaCost: number; name: string; hidden?: boolean }
+> = {
     [ProjectileType.NORMAL]: {
         staminaCost: 10,
-        name: "Standard"
+        name: 'Standard',
     },
     [ProjectileType.TRACKING]: {
         staminaCost: 70,
-        name: "Tracking"
+        name: 'Tracking',
     },
     [ProjectileType.SCATTERTRACK]: {
         staminaCost: 50,
-        name: "Scatter Tracking"
+        name: 'Scatter Tracking',
     },
     [ProjectileType.SCATTER]: {
         staminaCost: 12,
-        name: "Scatter"
+        name: 'Scatter',
     },
     [ProjectileType.TRANSGENDERDEATHRAY]: {
         hidden: true,
         staminaCost: 0,
-        name: "Transgender Deathray"
-    }
+        name: 'Transgender Deathray',
+    },
 };
 interface ProjectileOpts {
     damage?: number;
@@ -39,7 +42,7 @@ interface ProjectileOpts {
 }
 function projectile(sender: kt.GameObj, opts: ProjectileOpts = {}) {
     return {
-        require: ["area"],
+        require: ['area'],
         start: 0,
         maxAge: null,
         age() {
@@ -61,17 +64,17 @@ function projectile(sender: kt.GameObj, opts: ProjectileOpts = {}) {
             if (opts.maxAgeRange !== undefined && opts.maxAge !== undefined) {
                 this.maxAge += k.rand(-opts.maxAgeRange, opts.maxAgeRange);
             }
-            this.onCollide("player", (p) => {
+            this.onCollide('player', (p) => {
                 if (p === sender && this.age() < 1) return;
                 if (sender.stamina !== undefined && p !== sender)
                     sender.stamina += opts.vamp ?? 15;
                 p.consumeStamina(opts.damage ?? 20);
                 this.destroy();
             });
-            this.onCollide("wall", () => {
+            this.onCollide('wall', () => {
                 this.destroy();
             });
-            this.onCollide("projectile", (other) => {
+            this.onCollide('projectile', (other) => {
                 if (other.sender === sender) return;
                 this.destroy();
                 other.destroy();
@@ -79,8 +82,19 @@ function projectile(sender: kt.GameObj, opts: ProjectileOpts = {}) {
         },
     };
 }
-export function shootProjectile(shooter: kt.GameObj, target: kt.GameObj, type: ProjectileType = ProjectileType.TRACKING): kt.GameObj[] {
-    function createProjectile(angle: number, opts: { size?: kt.Vec2; comp?: kt.Comp[]; projectileOpts?: ProjectileOpts; } = {}) {
+export function shootProjectile(
+    shooter: kt.GameObj,
+    target: kt.GameObj,
+    type: ProjectileType = ProjectileType.TRACKING,
+): kt.GameObj[] {
+    function createProjectile(
+        angle: number,
+        opts: {
+            size?: kt.Vec2;
+            comp?: kt.Comp[];
+            projectileOpts?: ProjectileOpts;
+        } = {},
+    ) {
         return k.add([
             k.pos(shooter.pos),
             k.area({ isSensor: true }),
@@ -89,7 +103,7 @@ export function shootProjectile(shooter: kt.GameObj, target: kt.GameObj, type: P
             k.rotate(angle),
             k.offscreen({ destroy: true }),
             projectile(shooter, opts.projectileOpts),
-            "projectile",
+            'projectile',
             ...(opts.comp ?? []),
         ]);
     }
@@ -98,11 +112,15 @@ export function shootProjectile(shooter: kt.GameObj, target: kt.GameObj, type: P
             const count = 5;
             const angles = [];
             for (let i = 0; i < count; i++) {
-                angles.push(target.pos.angle(shooter.pos) - (count * 5 / 2) + (i * 5));
+                angles.push(
+                    target.pos.angle(shooter.pos) - (count * 5) / 2 + i * 5,
+                );
             }
             const projectiles = [];
             for (const angle of angles) {
-                let proj = createProjectile(angle, { projectileOpts: { damage: 5, vamp: 0, maxAge: 2 } });
+                let proj = createProjectile(angle, {
+                    projectileOpts: { damage: 5, vamp: 0, maxAge: 2 },
+                });
                 proj.onUpdate(() => {
                     proj.move(k.Vec2.fromAngle(angle).scale(300));
                 });
@@ -114,9 +132,16 @@ export function shootProjectile(shooter: kt.GameObj, target: kt.GameObj, type: P
 
         case ProjectileType.TRACKING: {
             const angle = target.pos.angle(shooter.pos);
-            const proj = createProjectile(angle, { size: k.vec2(15, 5), projectileOpts: { damage: 90, vamp: 95, maxAge: 8 } });
+            const proj = createProjectile(angle, {
+                size: k.vec2(15, 5),
+                projectileOpts: { damage: 90, vamp: 95, maxAge: 8 },
+            });
             proj.onUpdate(() => {
-                const angle = k.lerpAngle(proj.angle, target.pos.angle(proj.pos), k.dt() * 5);
+                const angle = k.lerpAngle(
+                    proj.angle,
+                    target.pos.angle(proj.pos),
+                    k.dt() * 5,
+                );
                 proj.angle = angle;
                 proj.move(k.Vec2.fromAngle(angle).scale(200));
             });
@@ -127,13 +152,27 @@ export function shootProjectile(shooter: kt.GameObj, target: kt.GameObj, type: P
             const count = 8;
             const angles = [];
             for (let i = 0; i < count; i++) {
-                angles.push(target.pos.angle(shooter.pos) - (count * 15 / 2) + (i * 15));
+                angles.push(
+                    target.pos.angle(shooter.pos) - (count * 15) / 2 + i * 15,
+                );
             }
             const projectiles = [];
             for (const angle of angles) {
-                const proj = createProjectile(angle, { size: k.vec2(8, 5), projectileOpts: { damage: 1, vamp: 0, maxAge: 5, maxAgeRange: 2 } });
+                const proj = createProjectile(angle, {
+                    size: k.vec2(8, 5),
+                    projectileOpts: {
+                        damage: 1,
+                        vamp: 0,
+                        maxAge: 5,
+                        maxAgeRange: 2,
+                    },
+                });
                 proj.onUpdate(() => {
-                    const angle = k.lerpAngle(proj.angle, target.pos.angle(proj.pos), k.dt() * 2);
+                    const angle = k.lerpAngle(
+                        proj.angle,
+                        target.pos.angle(proj.pos),
+                        k.dt() * 2,
+                    );
                     proj.angle = angle;
                     proj.move(k.Vec2.fromAngle(angle).scale(400));
                 });
@@ -157,36 +196,37 @@ export function shootProjectile(shooter: kt.GameObj, target: kt.GameObj, type: P
                 k.color(k.rgb(0, 225, 255)),
                 k.area({ isSensor: true }),
                 k.rotate(shooter.pos.angle(target.pos)),
-                k.anchor("right"),
+                k.anchor('right'),
                 k.opacity(1),
-                "projectile"
+                'projectile',
             ]);
             proj.onDraw(() => {
                 k.drawRect({
                     width: proj.width,
-                    height: proj.height / 5 * 3,
-                    anchor: "right",
+                    height: (proj.height / 5) * 3,
+                    anchor: 'right',
                     color: k.rgb(255, 0, 255),
                     opacity: proj.opacity,
                 });
                 k.drawRect({
                     width: proj.width,
                     height: proj.height / 5,
-                    anchor: "right",
+                    anchor: 'right',
                     color: k.rgb(255, 255, 255),
                     opacity: proj.opacity,
                 });
             });
             proj.onUpdate(() => {
-                proj.opacity -= k.clamp(1 - proj.opacity + 0.01, 0, 1) * 4 * k.dt();
-                proj.children.forEach(child => {
+                proj.opacity -=
+                    k.clamp(1 - proj.opacity + 0.01, 0, 1) * 4 * k.dt();
+                proj.children.forEach((child) => {
                     child.opacity = proj.opacity;
                 });
                 if (proj.opacity <= 0) {
                     proj.destroy();
                 }
             });
-            proj.onCollideUpdate("player", (p) => {
+            proj.onCollideUpdate('player', (p) => {
                 if (p === shooter) return;
                 shooter.stamina += 2;
                 p.consumeStamina(proj.opacity);

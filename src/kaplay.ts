@@ -1,56 +1,35 @@
-import { crew } from "@kaplayjs/crew";
-import kaplay from "kaplay";
+import { crew } from '@kaplayjs/crew';
+import kaplay from 'kaplay';
 
 export const k = kaplay({
     plugins: [crew],
-    font: "happy",
+    font: 'happy',
     width: 4 * 300,
     height: 3 * 300,
     letterbox: true,
     pixelDensity: 2,
-    background: "#422c59",
+    background: '#422c59',
     buttons: {
-        p1_up: {
-            keyboard: "w",
+        up: {
+            keyboard: 'w',
         },
-        p1_down: {
-            keyboard: "s",
+        down: {
+            keyboard: 's',
         },
-        p1_left: {
-            keyboard: "a",
+        left: {
+            keyboard: 'a',
         },
-        p1_right: {
-            keyboard: "d",
+        right: {
+            keyboard: 'd',
         },
-        p1_fire: {
-            keyboard: "space",
+        fire: {
+            keyboard: 'space',
         },
-        p1_dash: {
-            keyboard: "q",
+        dash: {
+            keyboard: 'shift',
         },
-        p1_switch: {
-            keyboard: "e",
-        },
-        p2_up: {
-            keyboard: "i",
-        },
-        p2_down: {
-            keyboard: "k",
-        },
-        p2_left: {
-            keyboard: "j",
-        },
-        p2_right: {
-            keyboard: "l",
-        },
-        p2_fire: {
-            keyboard: ".",
-        },
-        p2_dash: {
-            keyboard: "u",
-        },
-        p2_switch: {
-            keyboard: "o",
+        switch: {
+            keyboard: 'c',
         },
     },
 });

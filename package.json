@@ -1,15 +1,18 @@
 {
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
-  },
-  "devDependencies": {
-    "vite": "^6.4.5"
-  },
-  "dependencies": {
-    "@colyseus/sdk": "^0.18.10",
-    "@kaplayjs/crew": "^2.1.0",
-    "kaplay": "next"
-  }
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "preview": "vite preview",
+        "format": "prettier --write src server/src \"**/*.{ts,js,json,css,html}\""
+    },
+    "devDependencies": {
+        "colyseus": "^0.18.12",
+        "vite": "^6.4.5"
+    },
+    "dependencies": {
+        "@colyseus/sdk": "^0.18.10",
+        "@kaplayjs/crew": "^2.1.0",
+        "kaplay": "next",
+        "prettier": "^3.10.1"
+    }
 }

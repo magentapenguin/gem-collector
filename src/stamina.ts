@@ -1,6 +1,6 @@
-import type * as kt from "kaplay";
+import type * as kt from 'kaplay';
 
-import { k } from "./kaplay";
+import { k } from './kaplay';
 
 interface StaminaComp extends kt.Comp {
     stamina: number;
@@ -9,8 +9,8 @@ interface StaminaComp extends kt.Comp {
 }
 export function stamina(): StaminaComp {
     return {
-        id: "stamina",
-        require: ["pos"],
+        id: 'stamina',
+        require: ['pos'],
         stamina: 100,
         recharging: false,
         draw() {
