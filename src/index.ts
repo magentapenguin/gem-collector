@@ -1,14 +1,17 @@
 import type * as kt from 'kaplay';
 import { k } from './kaplay';
-import { button, randomPos } from './utils';
-import { objs } from './resources';
+import { button } from './utils';
+import { objs, avatars } from './resources';
+import { setupPlayers } from './player';
 import './winScreen';
 
 for (const obj of objs) {
     k.loadCrew('sprite', obj);
 }
 
-k.loadCrew('font', 'happy');
+for (const avatar of avatars) {
+    k.loadCrew('sprite', avatar);
+}
 
 k.loadCrew('sprite', 'bean');
 k.loadCrew('sprite', 'mark');
@@ -84,41 +87,70 @@ export function processMoveVel(vec: kt.Vec2) {
 k.scene('game_grab', () => {
     k.setGravity(0);
 
-    const { p1, p2 } = setupPlayers();
+    const session = setupPlayers({
+        mode: 'grab',
+        onRoomJoined: (room) => {
+            const initial = room.state.collectible;
+            const collectible = k.add([
+                k.sprite(initial?.sprite || 'coin'),
+                k.pos(initial?.x ?? k.width() / 2, initial?.y ?? k.height() / 2),
+                k.anchor('center'),
+                k.area({ isSensor: true }),
+            ]);
 
-    function findCollectiblePos() {
-        let out = randomPos(50);
-        do {
-            out = randomPos(50);
-        } while (out.dist(p1.pos) < 50 || out.dist(p2.pos) < 50);
-        return out;
-    }
+            let lastCollectSent = 0;
+            collectible.onUpdate(() => {
+                const c = room.state.collectible;
+                if (!c) return;
+                collectible.pos = k.vec2(c.x, c.y);
+                if (c.sprite && collectible.sprite !== c.sprite) {
+                    collectible.sprite = c.sprite;
+                }
+            });
 
-    const collectible = k.add([
-        k.sprite(k.choose(objs)),
-        k.pos(findCollectiblePos()),
-        k.body(),
-        k.anchor('center'),
-        k.area(),
-    ]);
-
-    collectible.onCollide('player', (p) => {
-        p.score += 1;
-        p.stamina += 15;
-        collectible.pos = findCollectiblePos();
-        collectible.sprite = k.choose(objs);
+            collectible.onCollide('player', (p) => {
+                if (!p.isLocal || !room.state.collectible) return;
+                const now = k.time();
+                if (now - lastCollectSent < 0.15) return;
+                lastCollectSent = now;
+                p.stamina = k.clamp(p.stamina + 15, 0, 100);
+                room.send('move', {
+                    x: p.pos.x,
+                    y: p.pos.y,
+                    stamina: p.stamina,
+                    recharging: p.recharging,
+                });
+                room.send('collect', {});
+            });
+        },
     });
+
+    void session;
 });
 
 k.scene('game_shoot', () => {
     k.setGravity(0);
 
-    
-    p1.onUpdate(() => {
-        if (p1.stamina <= 5) {
-            p2.score += 1;
-            p1.stamina = 100;
-            p1.pos = randomPos(50);
+    const session = setupPlayers({ mode: 'shoot' });
+    let pendingKnockout = false;
+
+    k.onUpdate(() => {
+        const room = session.getRoom();
+        if (!room) return;
+        const localPlayer = session.players.get(room.sessionId);
+        if (!localPlayer) return;
+
+        if (localPlayer.stamina > 5) {
+            pendingKnockout = false;
+            return;
+        }
+
+        if (!pendingKnockout) {
+            pendingKnockout = true;
+            const payload = localPlayer.lastAttackerId
+                ? { attackerId: localPlayer.lastAttackerId }
+                : {};
+            room.send('knockout', payload);
         }
     });
 });
@@ -141,6 +173,13 @@ k.scene('main_menu', () => {
         },
     );
 });
-k.onUpdate(() => {
+k.add([
+    k.text('Loading...', {
+        font: 'monospace',
+    }),
+    k.anchor('center'),
+    k.pos(k.width() / 2, k.height() / 2),
+]);
+k.onLoad(() => {
     k.go('main_menu');
 });

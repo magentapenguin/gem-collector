@@ -12,13 +12,16 @@ import {
  */
 import { MyRoom } from './rooms/MyRoom.js';
 
-const server = defineServer({
+export const server = defineServer({
     /**
      * Define your room handlers:
      */
     rooms: {
-        my_room: defineRoom(MyRoom),
+        my_room: defineRoom(MyRoom, { mode: 'grab' }).filterBy(['mode']),
+        battle_room: defineRoom(MyRoom, { mode: 'shoot' }).filterBy(['mode']),
     },
+
+    devMode: process.env.NODE_ENV !== 'production',
 
     /**
      * Experimental: Define API routes. Built-in integration with the "playground" and SDK.
@@ -62,6 +65,14 @@ const server = defineServer({
         if (process.env.NODE_ENV !== 'production') {
             app.use('/', playground());
         }
+
+        // cors 
+        app.use((req, res, next) => {
+            res.header('Access-Control-Allow-Origin', '*');
+            res.header('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS');
+            res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Content-Length, X-Requested-With');
+            next();
+        });
     },
 });
 

@@ -24,12 +24,15 @@ export const k = kaplay({
         },
         fire: {
             keyboard: 'space',
+            mouse: 'left',
         },
         dash: {
             keyboard: 'shift',
         },
         switch: {
-            keyboard: 'c',
+            keyboard: 'e',
         },
     },
 });
+
+k.loadCrew('font', 'happy');

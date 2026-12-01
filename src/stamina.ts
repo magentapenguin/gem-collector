@@ -2,9 +2,14 @@ import type * as kt from 'kaplay';
 
 import { k } from './kaplay';
 
+
 interface StaminaComp extends kt.Comp {
     stamina: number;
-    recharging: boolean;
+    /**
+     * @deprecated recharging is no longer used
+     */
+    recharging: boolean; 
+    isLocal?: boolean;
     consumeStamina: (amount: number) => void;
 }
 export function stamina(): StaminaComp {
@@ -14,17 +19,19 @@ export function stamina(): StaminaComp {
         stamina: 100,
         recharging: false,
         draw() {
-            const { stamina, recharging } = this as StaminaComp;
-            if (stamina !== 100) {
+            const { stamina } = this as StaminaComp;
+            if (!Number.isFinite(stamina) || stamina >= 100) return;
+            k.drawCircle({
+                pos: k.vec2(-25, -25),
+                radius: 10,
+                color: k.BLACK,
+            });
+            const innerRadius = Math.round((k.clamp(stamina, 0, 100) / 100) * 10);
+            if (innerRadius > 0) {
                 k.drawCircle({
                     pos: k.vec2(-25, -25),
-                    radius: 10,
-                    color: k.BLACK,
-                });
-                k.drawCircle({
-                    pos: k.vec2(-25, -25),
-                    radius: Math.round((stamina / 100) * 10),
-                    color: recharging ? k.RED : k.GREEN,
+                    radius: innerRadius,
+                    color: k.GREEN,
                 });
             }
         },
@@ -35,12 +42,9 @@ export function stamina(): StaminaComp {
             }
         },
         update() {
+            if ((this as StaminaComp).isLocal === false) return;
             this.stamina += k.dt() * 10;
-            if (this.stamina < 20) {
-                this.recharging = true;
-            } else if (this.stamina >= 50 && this.recharging) {
-                this.recharging = false;
-            }
+            this.recharging = false; // Recharging removed
             this.stamina = k.clamp(this.stamina, 0, 100);
         },
     };

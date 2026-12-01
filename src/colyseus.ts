@@ -1,3 +1,7 @@
-import { Client } from "@colyseus/sdk";
+import { Client } from '@colyseus/sdk';
 
-export const colyseusSDK = new Client(`${location.protocol}//${import.meta.env.VITE_SERVER_HOST}`);
+const serverHost =
+    import.meta.env.VITE_SERVER_HOST ||
+    `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}`;
+
+export const colyseusSDK = new Client(serverHost);

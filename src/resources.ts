@@ -9,3 +9,15 @@ export const objs: SpriteCrewAssetAndOutlined[] = [
     'meat',
     'mushroom',
 ];
+
+export const avatars: SpriteCrewAssetAndOutlined[] = [
+    'glady',
+    'dino',
+    'bean',
+    'bag',
+    'btfly',
+    'bobo',
+    'ghostiny',
+    'ghosty',
+    'mark',
+];
