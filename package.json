@@ -6,8 +6,10 @@
         "format": "prettier --write src server/src \"**/*.{ts,js,json,css,html}\""
     },
     "devDependencies": {
+        "@cloudflare/vite-plugin": "^1.70.2",
         "colyseus": "^0.18.12",
-        "vite": "^6.4.5"
+        "vite": "^6.4.5",
+        "wrangler": "^4.169.1"
     },
     "dependencies": {
         "@colyseus/sdk": "^0.18.10",

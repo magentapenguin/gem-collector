@@ -1,0 +1,11 @@
+{
+    "$schema": "./node_modules/wrangler/config-schema.json",
+    "name": "gem-collector-frontend",
+    // Set this to today's date
+    "compatibility_date": "2026-12-02",
+    "main": "./worker.js",
+    "upload_source_maps": true,
+    "assets": {
+        "binding": "ASSETS",
+    },
+}
