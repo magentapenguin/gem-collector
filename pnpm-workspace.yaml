@@ -1,5 +1,5 @@
 allowBuilds:
   esbuild: true
   msgpackr-extract: false
-  workerd: set this to true or false
+  workerd: true
 blockExoticSubdeps: false
