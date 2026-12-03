@@ -34,14 +34,6 @@ export function button(
     btn.onDraw(() => {
         k.drawFormattedText(fmtText);
     });
-    btn.onHover(() => {
-        k.setCursor('pointer');
-        btn.scaleTo(1.1);
-    });
-    btn.onHoverEnd(() => {
-        k.setCursor('default');
-        btn.scaleTo(1);
-    });
     btn.onClick(onClick);
     return btn;
 }

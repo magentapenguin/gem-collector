@@ -47,7 +47,7 @@ interface ProjectileRuntime {
     schema: Projectile;
     speed: number;
     turnRate: number;
-    targetId?: string;
+    tracking: boolean;
     damage: number;
     vamp: number;
     age: number;
@@ -121,7 +121,7 @@ export class ProjectileManager {
         height?: number;
         speed?: number;
         turnRate?: number;
-        targetId?: string;
+        tracking?: boolean;
         damage?: number;
         vamp?: number;
         maxAge?: number | null;
@@ -149,7 +149,7 @@ export class ProjectileManager {
             schema,
             speed: opts.speed ?? 300,
             turnRate: opts.turnRate ?? 0,
-            targetId: opts.targetId,
+            tracking: opts.tracking ?? false,
             damage: opts.damage ?? 20,
             vamp: opts.vamp ?? 15,
             age: 0,
@@ -203,7 +203,7 @@ export class ProjectileManager {
                     height: 5,
                     speed: 150,
                     turnRate: 5,
-                    targetId,
+                    tracking: true,
                     damage: 90,
                     vamp: 95,
                     maxAge: 8,
@@ -224,11 +224,11 @@ export class ProjectileManager {
                         width: 8,
                         height: 5,
                         speed: 400,
-                        turnRate: 2,
-                        targetId,
+                        turnRate: 8,
+                        tracking: true,
                         damage: 1,
                         vamp: 0,
-                        maxAge: 5,
+                        maxAge: 8,
                         maxAgeRange: 2,
                     });
                 }
@@ -327,12 +327,12 @@ export class ProjectileManager {
                 }
             }
 
-            if (proj.turnRate > 0 && proj.targetId) {
-                const target = this.state.players.get(proj.targetId);
-                if (target) {
+            if (proj.turnRate > 0 && proj.tracking) {
+                const sender = this.state.players.get(s.senderId);
+                if (sender) {
                     const desiredAngle = angleBetween(
-                        target.x,
-                        target.y,
+                        sender.aimX,
+                        sender.aimY,
                         s.x,
                         s.y,
                     );

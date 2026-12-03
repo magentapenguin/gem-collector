@@ -10,6 +10,8 @@ export class Player extends Schema {
     @type('number') public selectedWeapon: number = 0;
     @type('number') public score: number = 0;
     @type('number') public stamina: number = 100;
+    @type('number') public aimX: number = 0;
+    @type('number') public aimY: number = 0;
 }
 
 export class Collectible extends Schema {

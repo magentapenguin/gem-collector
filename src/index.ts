@@ -1,9 +1,9 @@
 import type * as kt from 'kaplay';
 import { k } from './kaplay';
-import { button } from './utils';
 import { objs, avatars } from './resources';
 import { setupPlayers } from './player';
 import './winScreen';
+import './menu';
 
 for (const obj of objs) {
     k.loadCrew('sprite', obj);
@@ -15,6 +15,8 @@ for (const avatar of avatars) {
 
 k.loadCrew('sprite', 'bean');
 k.loadCrew('sprite', 'mark');
+
+k.loadCrew('sprite', 'github');
 
 const bg = k.add([
     k.pos(0, 0),
@@ -155,24 +157,6 @@ k.scene('game_shoot', () => {
     });
 });
 
-k.scene('main_menu', () => {
-    k.add([
-        k.text('Gem Collector'),
-        k.anchor('center'),
-        k.pos(k.width() / 2, 100),
-    ]);
-    button('Play', k.vec2(k.width() / 2, 200), () => k.go('game_grab'), {
-        fontSize: 24,
-    });
-    button(
-        'Play Battle Mode',
-        k.vec2(k.width() / 2, 260),
-        () => k.go('game_shoot'),
-        {
-            fontSize: 24,
-        },
-    );
-});
 k.add([
     k.text('Loading...', {
         font: 'monospace',

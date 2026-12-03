@@ -190,6 +190,13 @@ async function createPlayer(
             room.send('switch', { weaponIndex: character.selectedWeapon });
         });
 
+        character.onMouseMove(() => {
+            const mousePos = k.mousePos();
+            character.aimX = mousePos.x;
+            character.aimY = mousePos.y;
+            room.send('aim', { aimX: mousePos.x, aimY: mousePos.y });
+        });
+
         character.onButtonPress('fire', () => {
             if (
                 character.stamina <=
@@ -293,6 +300,8 @@ export function setupPlayers(
             }
             activeRoom = room;
             const callbacks = getStateCallbacks(room);
+
+            room.send('avatar', { avatarId: localStorage.getItem('selectedAvatar') });
 
             callbacks(room.state).players.onAdd(async (player, sessionId) => {
                 if (disposed) return;

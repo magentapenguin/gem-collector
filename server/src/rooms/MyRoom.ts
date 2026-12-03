@@ -5,6 +5,8 @@ import {
     switchMessageSchema,
     fireMessageSchema,
     knockOutMessageSchema,
+    aimMessageSchema,
+    avatarMessageSchema,
 } from './schema/messageSchemas.js';
 import {
     ProjectileManager,
@@ -243,6 +245,23 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
             if (scorer) {
                 this.awardPoint(scorer);
             }
+        },
+        aim: (client: Client, message: unknown) => {
+            if (this.state.winnerSessionId) return;
+            const player = this.state.players.get(client.sessionId);
+            if (!player) return;
+            const parsed = v.safeParse(aimMessageSchema, message);
+            if (!parsed.success) return;
+            player.aimX = parsed.output.aimX;
+            player.aimY = parsed.output.aimY;
+        },
+        avatar: (client: Client, message: unknown) => {
+            if (this.state.winnerSessionId) return;
+            const player = this.state.players.get(client.sessionId);
+            if (!player) return;
+            const parsed = v.safeParse(avatarMessageSchema, message);
+            if (!parsed.success) return;
+            player.avatar = parsed.output.avatarId;
         },
     };
 

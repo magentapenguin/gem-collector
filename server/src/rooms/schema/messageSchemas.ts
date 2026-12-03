@@ -7,6 +7,15 @@ export const moveMessageSchema = v.object({
     recharging: v.optional(v.boolean()),
 });
 
+export const aimMessageSchema = v.object({
+    aimX: v.number(),
+    aimY: v.number(),
+});
+
+export const avatarMessageSchema = v.object({
+    avatarId: v.string(),
+});
+
 export const switchMessageSchema = v.object({
     weaponIndex: v.number(),
 });

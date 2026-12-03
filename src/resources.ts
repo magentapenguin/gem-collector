@@ -12,7 +12,6 @@ export const objs: SpriteCrewAssetAndOutlined[] = [
 
 export const avatars: SpriteCrewAssetAndOutlined[] = [
     'glady',
-    'dino',
     'bean',
     'bag',
     'btfly',
