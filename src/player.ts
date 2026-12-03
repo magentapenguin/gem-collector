@@ -107,6 +107,10 @@ async function createPlayer(
     character.onUpdate(() => {
         character.score = player.score ?? 0;
         character.playerName = player.name || character.playerName;
+        if (player.avatar && character.avatar !== player.avatar) {
+            character.avatar = player.avatar;
+            character.sprite = player.avatar;
+        }
 
         if (isLocal) {
             const highestScore = Array.from(players.values()).reduce(
@@ -291,8 +295,12 @@ export function setupPlayers(
     });
 
     const roomName = options.mode === 'shoot' ? 'battle_room' : 'my_room';
+    const selectedAvatar = localStorage.getItem('selectedAvatar') || undefined;
     colyseusSDK
-        .joinOrCreate<MyRoomState>(roomName, { mode: options.mode })
+        .joinOrCreate<MyRoomState>(roomName, {
+            mode: options.mode,
+            avatar: selectedAvatar,
+        })
         .then((room) => {
             if (disposed) {
                 room.leave();
@@ -301,10 +309,14 @@ export function setupPlayers(
             activeRoom = room;
             const callbacks = getStateCallbacks(room);
 
-            room.send('avatar', { avatarId: localStorage.getItem('selectedAvatar') });
-
             callbacks(room.state).players.onAdd(async (player, sessionId) => {
                 if (disposed) return;
+                if (sessionId === room.sessionId) {
+                    const selectedAvatar = localStorage.getItem('selectedAvatar');
+                    if (selectedAvatar) {
+                        room.send('avatar', { avatarId: selectedAvatar });
+                    }
+                }
                 k.debug.log('Player joined: ' + sessionId);
                 players.set(
                     sessionId,
@@ -315,6 +327,15 @@ export function setupPlayers(
                         sessionId === room.sessionId,
                     ),
                 );
+            });
+
+            callbacks(room.state).players.onChange((player, sessionId) => {
+                if (disposed) return;
+                const playerObj = players.get(sessionId);
+                if (playerObj && player.avatar && playerObj.avatar !== player.avatar) {
+                    playerObj.avatar = player.avatar;
+                    playerObj.sprite = player.avatar;
+                }
             });
 
             callbacks(room.state).players.onRemove((_player, sessionId) => {

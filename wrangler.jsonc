@@ -6,7 +6,6 @@
     "main": "./worker.js",
     "upload_source_maps": true,
     "assets": {
-        "html_handling": "drop-trailing-slash",
         "base_path": "/gem-collector/",
         "binding": "ASSETS",
     },

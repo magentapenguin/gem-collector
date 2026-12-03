@@ -8,6 +8,7 @@ export const objs: SpriteCrewAssetAndOutlined[] = [
     'key',
     'meat',
     'mushroom',
+    'watermelon',
 ];
 
 export const avatars: SpriteCrewAssetAndOutlined[] = [
@@ -19,4 +20,10 @@ export const avatars: SpriteCrewAssetAndOutlined[] = [
     'ghostiny',
     'ghosty',
     'mark',
+    'flowy',
+    'gun',
+    'dracula',
+    'zombean',
+    'burpman',
+    'weight',
 ];

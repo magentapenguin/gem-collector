@@ -22,7 +22,6 @@ const WIN_SCORE = 10;
 
 const avatars = [
     'glady',
-    'dino',
     'bean',
     'bag',
     'btfly',
@@ -261,11 +260,12 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
             if (!player) return;
             const parsed = v.safeParse(avatarMessageSchema, message);
             if (!parsed.success) return;
+            if (!avatars.includes(parsed.output.avatarId)) return;
             player.avatar = parsed.output.avatarId;
         },
     };
 
-    onJoin(client: Client) {
+    onJoin(client: Client, options?: { avatar?: string }) {
         console.log(client.sessionId, 'joined!');
 
         const pos = this.randomSpawnPos(true);
@@ -280,11 +280,15 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
         this.playerCounter += 1;
         player.name = `P${this.playerCounter}`;
 
-        const usedAvatars = new Set<string>();
-        this.state.players.forEach((p) => usedAvatars.add(p.avatar));
-        const available = avatars.filter((a) => !usedAvatars.has(a));
-        const pool = available.length > 0 ? available : avatars;
-        player.avatar = pool[Math.floor(Math.random() * pool.length)];
+        if (options?.avatar && avatars.includes(options.avatar)) {
+            player.avatar = options.avatar;
+        } else {
+            const usedAvatars = new Set<string>();
+            this.state.players.forEach((p) => usedAvatars.add(p.avatar));
+            const available = avatars.filter((a) => !usedAvatars.has(a));
+            const pool = available.length > 0 ? available : avatars;
+            player.avatar = pool[Math.floor(Math.random() * pool.length)];
+        }
 
         this.state.players.set(client.sessionId, player);
     }

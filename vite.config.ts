@@ -9,5 +9,5 @@ export default defineConfig({
         }),
         cloudflare(),
     ],
-    base: '/gem-collector/'
+    base: '/gem-collector'
 });
