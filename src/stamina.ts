@@ -2,13 +2,12 @@ import type * as kt from 'kaplay';
 
 import { k } from './kaplay';
 
-
 interface StaminaComp extends kt.Comp {
     stamina: number;
     /**
      * @deprecated recharging is no longer used
      */
-    recharging: boolean; 
+    recharging: boolean;
     isLocal?: boolean;
     consumeStamina: (amount: number) => void;
 }
@@ -26,7 +25,9 @@ export function stamina(): StaminaComp {
                 radius: 10,
                 color: k.BLACK,
             });
-            const innerRadius = Math.round((k.clamp(stamina, 0, 100) / 100) * 10);
+            const innerRadius = Math.round(
+                (k.clamp(stamina, 0, 100) / 100) * 10,
+            );
             if (innerRadius > 0) {
                 k.drawCircle({
                     pos: k.vec2(-25, -25),

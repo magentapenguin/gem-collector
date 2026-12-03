@@ -95,7 +95,10 @@ k.scene('game_grab', () => {
             const initial = room.state.collectible;
             const collectible = k.add([
                 k.sprite(initial?.sprite || 'coin'),
-                k.pos(initial?.x ?? k.width() / 2, initial?.y ?? k.height() / 2),
+                k.pos(
+                    initial?.x ?? k.width() / 2,
+                    initial?.y ?? k.height() / 2,
+                ),
                 k.anchor('center'),
                 k.area({ isSensor: true }),
             ]);

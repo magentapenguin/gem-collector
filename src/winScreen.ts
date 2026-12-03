@@ -51,7 +51,9 @@ k.scene('winner', (winner: WinnerInfo | string) => {
     k.add([
         k.pos(k.width() / 2, k.height() / 2),
         k.text(
-            info.isLocal ? `Winner: ${info.name} (You!)` : `Winner: ${info.name}`,
+            info.isLocal
+                ? `Winner: ${info.name} (You!)`
+                : `Winner: ${info.name}`,
             { size: 32 },
         ),
         k.anchor('center'),

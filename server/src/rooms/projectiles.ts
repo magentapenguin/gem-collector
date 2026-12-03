@@ -73,7 +73,7 @@ function angleBetween(x1: number, y1: number, x2: number, y2: number) {
 }
 
 function lerpAngle(a: number, b: number, t: number) {
-    let diff = ((b - a + 180) % 360 + 360) % 360 - 180;
+    let diff = ((((b - a + 180) % 360) + 360) % 360) - 180;
     return a + diff * clamp(t, 0, 1);
 }
 

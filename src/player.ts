@@ -55,7 +55,7 @@ async function createPlayer(
         k.pos(player.x, player.y),
         k.anchor('center'),
         k.area({
-            shape: new k.Rect(k.vec2(0,0), asset.width, asset.height)
+            shape: new k.Rect(k.vec2(0, 0), asset.width, asset.height),
         }),
         k.body(),
         stamina(),
@@ -86,7 +86,9 @@ async function createPlayer(
             });
         }
         k.drawText({
-            text: isLocal ? `${character.playerName} (You)` : character.playerName,
+            text: isLocal
+                ? `${character.playerName} (You)`
+                : character.playerName,
             size: 16,
             pos: k.vec2(0, -36),
             anchor: 'center',
@@ -142,7 +144,10 @@ async function createPlayer(
                 updateElapsed = 0;
             }
         } else {
-            const targetPos = k.vec2(player.x ?? character.pos.x, player.y ?? character.pos.y);
+            const targetPos = k.vec2(
+                player.x ?? character.pos.x,
+                player.y ?? character.pos.y,
+            );
             if (character.pos.dist(targetPos) > 150) {
                 character.pos = targetPos;
             } else {
@@ -151,7 +156,8 @@ async function createPlayer(
                     Math.min(1, k.dt() * 20),
                 );
             }
-            character.selectedWeapon = (player.selectedWeapon ?? 0) as ProjectileType;
+            character.selectedWeapon = (player.selectedWeapon ??
+                0) as ProjectileType;
             character.stamina = player.stamina ?? 100;
         }
     });
@@ -187,7 +193,10 @@ async function createPlayer(
         character.onButtonPress('switch', () => {
             const count = Object.keys(projectiles).length;
             character.selectedWeapon = (character.selectedWeapon + 1) % count;
-            if (projectiles[character.selectedWeapon].hidden && !(window as any)?.extra) {
+            if (
+                projectiles[character.selectedWeapon].hidden &&
+                !(window as any)?.extra
+            ) {
                 character.selectedWeapon =
                     (character.selectedWeapon + 1) % count;
             }
@@ -212,9 +221,7 @@ async function createPlayer(
             const aimAngle = mousePos.angle(character.pos);
             const target = Array.from(players.values())
                 .filter((other) => other !== character)
-                .sort(
-                    (a, b) => a.pos.dist(mousePos) - b.pos.dist(mousePos),
-                )[0];
+                .sort((a, b) => a.pos.dist(mousePos) - b.pos.dist(mousePos))[0];
 
             character.consumeStamina(
                 projectiles[character.selectedWeapon].staminaCost,
@@ -241,9 +248,7 @@ async function createPlayer(
     return character;
 }
 
-export function setupPlayers(
-    options: SetupPlayersOptions,
-): MultiplayerSession {
+export function setupPlayers(options: SetupPlayersOptions): MultiplayerSession {
     const players = new Map<string, PlayerObject>();
     let activeRoom: Room<any, MyRoomState> | undefined;
     let disposed = false;
@@ -312,7 +317,8 @@ export function setupPlayers(
             callbacks(room.state).players.onAdd(async (player, sessionId) => {
                 if (disposed) return;
                 if (sessionId === room.sessionId) {
-                    const selectedAvatar = localStorage.getItem('selectedAvatar');
+                    const selectedAvatar =
+                        localStorage.getItem('selectedAvatar');
                     if (selectedAvatar) {
                         room.send('avatar', { avatarId: selectedAvatar });
                     }
@@ -332,7 +338,11 @@ export function setupPlayers(
             callbacks(room.state).players.onChange((player, sessionId) => {
                 if (disposed) return;
                 const playerObj = players.get(sessionId);
-                if (playerObj && player.avatar && playerObj.avatar !== player.avatar) {
+                if (
+                    playerObj &&
+                    player.avatar &&
+                    playerObj.avatar !== player.avatar
+                ) {
                     playerObj.avatar = player.avatar;
                     playerObj.sprite = player.avatar;
                 }
@@ -372,20 +382,17 @@ export function setupPlayers(
                 },
             );
 
-            room.onMessage(
-                'stamina_boost',
-                (message: { amount: number }) => {
-                    if (disposed) return;
-                    const localPlayer = players.get(room.sessionId);
-                    if (localPlayer) {
-                        localPlayer.stamina = k.clamp(
-                            localPlayer.stamina + message.amount,
-                            0,
-                            100,
-                        );
-                    }
-                },
-            );
+            room.onMessage('stamina_boost', (message: { amount: number }) => {
+                if (disposed) return;
+                const localPlayer = players.get(room.sessionId);
+                if (localPlayer) {
+                    localPlayer.stamina = k.clamp(
+                        localPlayer.stamina + message.amount,
+                        0,
+                        100,
+                    );
+                }
+            });
 
             room.onMessage('respawn', (message: { x: number; y: number }) => {
                 if (disposed) return;

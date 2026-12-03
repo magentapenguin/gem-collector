@@ -34,6 +34,12 @@ export function button(
     btn.onDraw(() => {
         k.drawFormattedText(fmtText);
     });
+    btn.onHover(() => {
+        btn.scaleTo(1.1);
+    });
+    btn.onHoverEnd(() => {
+        btn.scaleTo(1);
+    });
     btn.onClick(onClick);
     return btn;
 }

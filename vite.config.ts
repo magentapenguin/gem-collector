@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import { colyseus } from 'colyseus/vite';
-import { cloudflare } from "@cloudflare/vite-plugin";
+import { cloudflare } from '@cloudflare/vite-plugin';
 
 export default defineConfig({
     plugins: [
@@ -9,5 +9,5 @@ export default defineConfig({
         }),
         cloudflare(),
     ],
-    base: '/gem-collector'
+    base: '/gem-collector',
 });

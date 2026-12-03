@@ -10,12 +10,12 @@
         "@cloudflare/vite-plugin": "^1.70.2",
         "colyseus": "^0.18.12",
         "vite": "^6.4.5",
-        "wrangler": "^4.169.1"
+        "wrangler": "^4.169.1",
+        "prettier": "^3.10.1"
     },
     "dependencies": {
         "@colyseus/sdk": "^0.18.10",
         "@kaplayjs/crew": "^2.1.0",
-        "kaplay": "next",
-        "prettier": "^3.10.1"
+        "kaplay": "next"
     }
 }

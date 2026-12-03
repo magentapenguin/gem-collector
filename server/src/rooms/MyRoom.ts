@@ -117,26 +117,29 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
         this.setTimestep((deltaTime) => {
             if (this.state.winnerSessionId) return;
             const dt = Math.min(deltaTime / 1000, 0.1);
-            this.projectileManager.update(dt, ({ victim, sender, senderId, damage, vamp }) => {
-                victim.stamina = clamp(
-                    victim.stamina - Math.max(0, damage),
-                    0,
-                    100,
-                );
-                // if (victim.stamina < 20) {
-                //     victim.recharging = true;
-                // }
-                this.clients.get(victim.sessionId)?.send('hit', {
-                    senderId,
-                    damage,
-                });
-                if (sender && senderId !== victim.sessionId && vamp > 0) {
-                    sender.stamina = clamp(sender.stamina + vamp, 0, 100);
-                    this.clients
-                        .get(senderId)
-                        ?.send('stamina_boost', { amount: vamp });
-                }
-            });
+            this.projectileManager.update(
+                dt,
+                ({ victim, sender, senderId, damage, vamp }) => {
+                    victim.stamina = clamp(
+                        victim.stamina - Math.max(0, damage),
+                        0,
+                        100,
+                    );
+                    // if (victim.stamina < 20) {
+                    //     victim.recharging = true;
+                    // }
+                    this.clients.get(victim.sessionId)?.send('hit', {
+                        senderId,
+                        damage,
+                    });
+                    if (sender && senderId !== victim.sessionId && vamp > 0) {
+                        sender.stamina = clamp(sender.stamina + vamp, 0, 100);
+                        this.clients
+                            .get(senderId)
+                            ?.send('stamina_boost', { amount: vamp });
+                    }
+                },
+            );
         }, 1000 / 60);
     }
 
@@ -201,7 +204,8 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
             );
         },
         collect: (client: Client) => {
-            if (this.state.winnerSessionId || this.state.mode !== 'grab') return;
+            if (this.state.winnerSessionId || this.state.mode !== 'grab')
+                return;
             const player = this.state.players.get(client.sessionId);
             if (!player) return;
             const dist = Math.hypot(
@@ -214,7 +218,8 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
             this.respawnCollectible();
         },
         knockout: (client: Client, message: unknown) => {
-            if (this.state.winnerSessionId || this.state.mode !== 'shoot') return;
+            if (this.state.winnerSessionId || this.state.mode !== 'shoot')
+                return;
             const victim = this.state.players.get(client.sessionId);
             if (!victim) return;
             const parsed = v.safeParse(knockOutMessageSchema, message);

@@ -22,8 +22,8 @@ k.scene('main_menu', () => {
     );
 
     let selectedAvatar: (typeof avatars)[number] =
-    (localStorage.getItem('selectedAvatar') as (typeof avatars)[number]) ??
-    k.choose(avatars);
+        (localStorage.getItem('selectedAvatar') as (typeof avatars)[number]) ??
+        k.choose(avatars);
     let selectedAvatarInfo = assets[selectedAvatar as keyof typeof assets];
     let avatarSprites = [];
 
@@ -40,18 +40,18 @@ k.scene('main_menu', () => {
         ]);
         sprite.onUpdate(() => {
             const diff =
-            avatars.indexOf(avatar) - avatars.indexOf(selectedAvatar);
+                avatars.indexOf(avatar) - avatars.indexOf(selectedAvatar);
             const adjustedDiff = k.lerp(sprite.previousDiff, diff, k.dt() * 10);
             sprite.z = Math.round(1 - Math.abs(adjustedDiff));
             sprite.pos.x =
-            adjustedDiff * (150 - Math.abs(adjustedDiff) * 35) +
-            k.width() / 2;
+                adjustedDiff * (150 - Math.abs(adjustedDiff) * 35) +
+                k.width() / 2;
             sprite.opacity = 1 - Math.abs(adjustedDiff) / 4;
             sprite.scaleTo(
                 Math.max(
                     0,
                     (diff === 0 ? 2.5 : 2) -
-                    Math.abs(adjustedDiff * adjustedDiff * 0.25),
+                        Math.abs(adjustedDiff * adjustedDiff * 0.25),
                 ),
             );
             sprite.previousDiff = adjustedDiff;
@@ -61,7 +61,7 @@ k.scene('main_menu', () => {
             localStorage.setItem('selectedAvatar', avatar);
             selectedAvatarInfo = assets[selectedAvatar as keyof typeof assets];
         });
-        
+
         const avatarInfo = sprite.add([
             k.text(`${avatar}`, {
                 size: 12,
@@ -71,7 +71,7 @@ k.scene('main_menu', () => {
             k.z(1),
             k.opacity(1),
         ]);
-        
+
         avatarInfo.onUpdate(() => {
             avatarInfo.opacity = sprite.opacity;
         });

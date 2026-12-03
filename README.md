@@ -4,14 +4,10 @@
 
 A game made in KaplayJS about collecting things, the main challenge being stamina management.
 
-P1 controls:
+Controls:
 
 - `WASD` - Move
-- `Q` - Dash
-- `Space` - Shoot
-  
-P2 controls:
-
-- `IJKL` - Move
-- `U` - Dash
-- `.` - Shoot
+- `Shift` - Dash
+- `Space / Click` - Shoot
+- `E` - Switch Weapons
+- `Mouse` - Aim
