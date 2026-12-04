@@ -1,39 +1,8 @@
 import { MyRoomState, Player, Projectile } from './schema/MyRoomState.js';
+// @ts-ignore
+import { ProjectileType, projectiles } from '../../../src/projectileData.js';
+export { ProjectileType, projectiles };
 
-export enum ProjectileType {
-    NORMAL = 0,
-    TRACKING = 1,
-    SCATTERTRACK = 2,
-    SCATTER = 3,
-    TRANSGENDERDEATHRAY = 4,
-}
-
-export const projectiles: Record<
-    ProjectileType,
-    { staminaCost: number; name: string; hidden?: boolean }
-> = {
-    [ProjectileType.NORMAL]: {
-        staminaCost: 10,
-        name: 'Standard',
-    },
-    [ProjectileType.TRACKING]: {
-        staminaCost: 70,
-        name: 'Tracking',
-    },
-    [ProjectileType.SCATTERTRACK]: {
-        staminaCost: 50,
-        name: 'Scatter Tracking',
-    },
-    [ProjectileType.SCATTER]: {
-        staminaCost: 12,
-        name: 'Scatter',
-    },
-    [ProjectileType.TRANSGENDERDEATHRAY]: {
-        hidden: true,
-        staminaCost: 0,
-        name: 'Transgender Deathray',
-    },
-};
 
 export interface ProjectileHitEvent {
     victim: Player;
@@ -228,8 +197,7 @@ export class ProjectileManager {
                         tracking: true,
                         damage: 1,
                         vamp: 0,
-                        maxAge: 8,
-                        maxAgeRange: 2,
+                        maxAge: 12,
                     });
                 }
                 break;
@@ -285,6 +253,13 @@ export class ProjectileManager {
                     toRemove.add(id);
                     continue;
                 }
+
+                const shooter = this.state.players.get(s.senderId);
+                if (!shooter) continue;
+
+                s.x = shooter.x;
+                s.y = shooter.y;
+                s.angle = angleBetween(shooter.x, shooter.y, shooter.aimX, shooter.aimY);
 
                 // Beam extends from (s.x, s.y) along (s.angle - 180)
                 const dirRad = (s.angle - 180) * DEG_TO_RAD;
@@ -395,12 +370,22 @@ export class ProjectileManager {
             for (let j = i + 1; j < active.length; j++) {
                 const [idB, b] = active[j];
                 if (toRemove.has(idB)) continue;
-                if (a.schema.senderId === b.schema.senderId) continue;
                 const rB = Math.max(b.schema.width, b.schema.height) / 2;
                 const dx = a.schema.x - b.schema.x;
                 const dy = a.schema.y - b.schema.y;
                 const combined = rA + rB;
                 if (dx * dx + dy * dy <= combined * combined) {
+                    if (a.schema.senderId === b.schema.senderId) {
+                        // push projectiles apart
+                        const overlap = combined - Math.sqrt(dx * dx + dy * dy);
+                        const pushX = (dx / Math.sqrt(dx * dx + dy * dy)) * (overlap / 2);
+                        const pushY = (dy / Math.sqrt(dx * dx + dy * dy)) * (overlap / 2);
+                        a.schema.x += pushX;
+                        a.schema.y += pushY;
+                        b.schema.x -= pushX;
+                        b.schema.y -= pushY;
+                        continue;
+                    }
                     toRemove.add(idA);
                     toRemove.add(idB);
                     break;

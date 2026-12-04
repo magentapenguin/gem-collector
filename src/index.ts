@@ -145,10 +145,12 @@ k.scene('game_shoot', () => {
         const localPlayer = session.players.get(room.sessionId);
         if (!localPlayer) return;
 
-        if (localPlayer.stamina > 5) {
+        if (Math.floor(localPlayer.stamina + 0.01) > 0) {
             pendingKnockout = false;
             return;
         }
+
+        console.log(`Player ${localPlayer.sessionId} is about to be knocked out with stamina ${localPlayer.stamina}`);
 
         if (!pendingKnockout) {
             pendingKnockout = true;
@@ -160,13 +162,6 @@ k.scene('game_shoot', () => {
     });
 });
 
-k.add([
-    k.text('Loading...', {
-        font: 'monospace',
-    }),
-    k.anchor('center'),
-    k.pos(k.width() / 2, k.height() / 2),
-]);
 k.onLoad(() => {
     k.go('main_menu');
 });

@@ -13,33 +13,17 @@ import {
     ProjectileType,
     projectiles as projectileDefs,
 } from './projectiles.js';
+import {
+    objs as collectibleSprites,
+    avatars,
+    // @ts-ignore
+} from '../../../src/resources.js';
 import * as v from 'valibot';
 
 const ARENA_WIDTH = 4 * 300;
 const ARENA_HEIGHT = 3 * 300;
 const SPAWN_PADDING = 50;
 const WIN_SCORE = 10;
-
-const avatars = [
-    'glady',
-    'bean',
-    'bag',
-    'btfly',
-    'bobo',
-    'ghostiny',
-    'ghosty',
-    'mark',
-];
-
-const collectibleSprites = [
-    'apple',
-    'lightning',
-    'coin',
-    'egg',
-    'key',
-    'meat',
-    'mushroom',
-];
 
 function clamp(val: number, min: number, max: number) {
     return Math.max(min, Math.min(max, val));
@@ -182,7 +166,7 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
             if (parsed.output.y !== undefined) {
                 player.y = clamp(parsed.output.y, 0, ARENA_HEIGHT);
             }
-            if (player.stamina <= def.staminaCost) return;
+            if (Math.floor(player.stamina) - 5 < def.staminaCost) return;
             player.selectedWeapon = weaponType;
             player.stamina = clamp(player.stamina - def.staminaCost, 0, 100);
             if (player.stamina < 20) {
@@ -213,7 +197,7 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
                 player.y - this.state.collectible.y,
             );
             if (dist > 140) return;
-            player.stamina = clamp(player.stamina + 15, 0, 100);
+            player.stamina = clamp(player.stamina + 25, 0, 100);
             this.awardPoint(player);
             this.respawnCollectible();
         },

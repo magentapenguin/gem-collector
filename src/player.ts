@@ -6,11 +6,8 @@ import type {
     Player,
 } from '../server/src/rooms/schema/MyRoomState';
 import { k } from './kaplay';
-import {
-    ProjectileType,
-    projectiles,
-    createProjectileVisual,
-} from './projectile';
+import { createProjectileVisual } from './projectile';
+import { ProjectileType, projectiles } from './projectileData';
 import { stamina } from './stamina';
 import { colyseusSDK } from './colyseus';
 
@@ -212,9 +209,8 @@ async function createPlayer(
 
         character.onButtonPress('fire', () => {
             if (
-                character.stamina <=
-                    projectiles[character.selectedWeapon].staminaCost ||
-                character.recharging
+                character.stamina - 5 <=
+                projectiles[character.selectedWeapon].staminaCost
             )
                 return;
             const mousePos = k.mousePos();
@@ -222,7 +218,7 @@ async function createPlayer(
             const target = Array.from(players.values())
                 .filter((other) => other !== character)
                 .sort((a, b) => a.pos.dist(mousePos) - b.pos.dist(mousePos))[0];
-
+                
             character.consumeStamina(
                 projectiles[character.selectedWeapon].staminaCost,
             );
